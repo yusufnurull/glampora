@@ -9,6 +9,9 @@ assets/uploads/*
 Thumbs.db
 .vscode/
 .idea/
+.postman/
+postman/
+latihan/
 
 # Panduan pribadi (tidak ikut repo tim)
 _panduan/
