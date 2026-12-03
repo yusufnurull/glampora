@@ -1,167 +1,112 @@
-/** RIWAYAT RESERVASI & PEMBATALAN — FRONTEND 1 */
-(function () {
-    const container = document.getElementById('daftar-riwayat');
-    const modalEl = document.getElementById('modal-batal');
-    const isiModal = document.getElementById('isi-modal-batal');
-    const btnKonfirmasi = document.getElementById('konfirmasi-batal');
+/** RIWAYAT RESERVASI, PEMBATALAN & DATA PRIBADI — Penanggung jawab: FRONTEND 1
+ *  API: GET bookings.php?mine=1 & POST cancellations.php (Backend 2), PUT/POST profil.php (Backend 1)
+ */
+let riwayat = [];
+let bookingDibatalkan = null;
+const modalBatal = new bootstrap.Modal('#modal-batal');
 
-    if (!container) return;
+/** Info pengajuan pembatalan (status, refund, catatan staff). */
+function infoPembatalan(p) {
+    if (!p) return '';
+    let isi = `<strong>Pembatalan:</strong> ${badgeStatus(p.status)} <span class="text-secondary">· diajukan ${esc(p.diajukan)}</span>`;
+    if (p.status === 'APPROVED') isi += `<br>Refund ${p.persen_refund}% · <strong>${rupiah(p.jumlah_refund)}</strong>`;
+    if (p.catatan_admin) isi += `<br><span class="text-secondary">Catatan staff:</span> ${esc(p.catatan_admin)}`;
+    return `<div class="small border-top pt-2 mt-2">${isi}</div>`;
+}
 
-    const modal = modalEl && window.bootstrap ? new bootstrap.Modal(modalEl) : null;
-    let targetBooking = null;
-
-    const formatRupiah = (angka) => {
-        const num = Number(angka || 0);
-        return 'Rp ' + num.toLocaleString('id-ID');
-    };
-
-    const badgeStatus = (status) => {
-        const map = {
-            menunggu_pembayaran: ['warning', 'Menunggu Pembayaran'],
-            menunggu_verifikasi: ['info', 'Menunggu Verifikasi'],
-            dikonfirmasi: ['success', 'Dikonfirmasi'],
-            checked_in: ['primary', 'Check-in'],
-            selesai: ['secondary', 'Selesai'],
-            dibatalkan: ['danger', 'Dibatalkan'],
-            refund: ['dark', 'Refund']
-        };
-        const [warna, label] = map[status] || ['secondary', status || '-'];
-        return `<span class="badge text-bg-${warna}">${esc(label)}</span>`;
-    };
-
-    const bisaDibatalkan = (status) => {
-        return ['menunggu_pembayaran', 'menunggu_verifikasi', 'dikonfirmasi'].includes(status);
-    };
-
-    const renderRiwayat = (items) => {
-        if (!Array.isArray(items) || items.length === 0) {
-            container.innerHTML = `
-                <div class="card border-0 shadow-sm">
-                    <div class="card-body text-center py-5">
-                        <p class="text-secondary mb-3">Belum ada riwayat reservasi.</p>
-                        <a href="${BASE_URL}/reservasi.php" class="btn btn-primary btn-sm">Buat Reservasi</a>
+function kartuRiwayat(b) {
+    let aksi = '';
+    if (b.status === 'PENDING_PAYMENT') {
+        aksi = `<a href="${BASE_URL}/pembayaran.php?kode=${encodeURIComponent(b.kode)}" class="btn btn-primary btn-sm">Bayar sekarang</a>`;
+    } else if (b.bisa_dibatalkan) {
+        aksi = `<button type="button" class="btn btn-outline-danger btn-sm btn-batal" data-id="${b.id}">Batalkan</button>`;
+    }
+    return `
+        <div class="card border-0 shadow-sm mb-3">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                    <div>
+                        <div class="fw-semibold">${esc(b.kode)} — ${esc(b.kamar)}</div>
+                        <div class="small text-secondary">${esc(b.check_in_teks)} s.d. ${esc(b.check_out_teks)} · ${b.malam} malam · ${b.jumlah_unit} unit
+                            ${b.dengan_asuransi ? ' · <i class="bi bi-shield-check text-success" aria-hidden="true"></i> Asuransi' : ''}</div>
                     </div>
-                </div>`;
-            return;
-        }
+                    ${badgeStatus(b.status)}
+                </div>
+                ${infoPembatalan(b.pembatalan)}
+                <div class="d-flex justify-content-between align-items-center pt-2 mt-2 border-top">
+                    <div class="fw-semibold">${rupiah(b.total)}</div>
+                    <div>${aksi}</div>
+                </div>
+            </div>
+        </div>`;
+}
 
-        container.innerHTML = items.map((item) => {
-            const kode = item.kode_booking || item.kode || `#${item.id}`;
-            const unit = item.nama_kamar || item.nama_unit || item.unit || 'Unit Glamping';
-            const checkin = item.tanggal_checkin || item.checkin || '-';
-            const checkout = item.tanggal_checkout || item.checkout || '-';
-            const total = formatRupiah(item.total_bayar ?? item.total_harga ?? 0);
-            const status = item.status || '';
-            const id = item.id ?? '';
+function muatRiwayat() {
+    api('GET', 'bookings.php', { mine: 1 }).then(function (daftar) {
+        riwayat = daftar;
+        $('#daftar-riwayat').html(daftar.length ? daftar.map(kartuRiwayat).join('') : `
+            <div class="card border-0 shadow-sm">
+                <div class="card-body text-center py-5">
+                    <p class="text-secondary mb-3">Belum ada riwayat reservasi.</p>
+                    <a href="${BASE_URL}/reservasi.php" class="btn btn-primary btn-sm">Buat Reservasi</a>
+                </div>
+            </div>`);
+    }).catch(err => $('#daftar-riwayat').html(`<div class="alert alert-danger" role="alert">${esc(err.message)}</div>`));
+}
 
-            const aksi = bisaDibatalkan(status)
-                ? `<button type="button" class="btn btn-outline-danger btn-sm btn-batal"
-                        data-id="${esc(id)}"
-                        data-kode="${esc(kode)}"
-                        data-unit="${esc(unit)}">
-                        Batalkan
-                   </button>`
-                : '';
+$(function () {
+    muatRiwayat();
 
-            return `
-                <div class="card border-0 shadow-sm mb-3">
-                    <div class="card-body">
-                        <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
-                            <div>
-                                <div class="fw-semibold">${esc(kode)} — ${esc(unit)}</div>
-                                <div class="small text-secondary">${esc(checkin)} s.d. ${esc(checkout)}</div>
-                            </div>
-                            ${badgeStatus(status)}
-                        </div>
-                        <div class="d-flex justify-content-between align-items-center pt-2 border-top">
-                            <div class="fw-semibold">${esc(total)}</div>
-                            <div>${aksi}</div>
-                        </div>
-                    </div>
-                </div>`;
-        }).join('');
-    };
-
-    const muatRiwayat = async () => {
-        container.innerHTML = `
-            <div class="text-center py-5">
-                <span class="spinner-border" aria-hidden="true"></span>
-                <span class="visually-hidden">Memuat</span>
-            </div>`;
-
-        try {
-            const res = await fetch(`${BASE_URL}/api/bookings.php`, {
-                credentials: 'same-origin'
-            });
-            const data = await res.json();
-
-            if (!res.ok || data.success === false) {
-                throw new Error(data.message || 'Gagal memuat riwayat reservasi.');
-            }
-
-            const list = Array.isArray(data.data) ? data.data : (Array.isArray(data.bookings) ? data.bookings : []);
-            renderRiwayat(list);
-        } catch (err) {
-            container.innerHTML = `
-                <div class="alert alert-danger" role="alert">
-                    ${esc(err.message || 'Terjadi kesalahan saat memuat data.')}
-                </div>`;
-        }
-    };
-
-    container.addEventListener('click', (e) => {
-        const btn = e.target.closest('.btn-batal');
-        if (!btn) return;
-
-        targetBooking = {
-            id: btn.dataset.id,
-            kode: btn.dataset.kode,
-            unit: btn.dataset.unit
-        };
-
-        if (isiModal) {
-            isiModal.innerHTML = `Yakin ingin membatalkan reservasi <strong>${esc(targetBooking.kode)}</strong> (${esc(targetBooking.unit)})?`;
-        }
-        if (modal) modal.show();
+    // ---------- Pembatalan ----------
+    $('#daftar-riwayat').on('click', '.btn-batal', function () {
+        bookingDibatalkan = riwayat.find(b => b.id === Number($(this).data('id')));
+        const r = bookingDibatalkan.perkiraan_refund;
+        const $form = $('#form-batal');
+        $form[0].reset();
+        bersihkanErrorForm($form);
+        $('#judul-batal').text('Batalkan ' + bookingDibatalkan.kode);
+        $('#isi-modal-batal').html(`
+            <strong>${esc(bookingDibatalkan.kamar)}</strong>, ${esc(bookingDibatalkan.check_in_teks)} s.d. ${esc(bookingDibatalkan.check_out_teks)}<br>
+            Perkiraan refund jika disetujui: <strong>${r.persen}% · ${rupiah(r.jumlah)}</strong><br>
+            <span class="text-secondary">${esc(r.keterangan)}</span>`);
+        modalBatal.show();
     });
 
-    if (btnKonfirmasi) {
-        btnKonfirmasi.addEventListener('click', async () => {
-            if (!targetBooking || !targetBooking.id) return;
+    $('#form-batal').on('submit', function (e) {
+        e.preventDefault();
+        const $form = $(this);
+        const $btn = $('#konfirmasi-batal');
+        bersihkanErrorForm($form);
+        setLoading($btn, true);
+        api('POST', 'cancellations.php', { booking_id: bookingDibatalkan.id, alasan: $('#alasan').val() })
+            .then(() => { modalBatal.hide(); toast('Pengajuan pembatalan terkirim. Menunggu persetujuan staff.'); muatRiwayat(); })
+            .catch(err => tampilkanErrorForm($form, err))
+            .finally(() => setLoading($btn, false));
+    });
 
-            btnKonfirmasi.disabled = true;
-            const teksAwal = btnKonfirmasi.textContent;
-            btnKonfirmasi.textContent = 'Memproses...';
+    // ---------- Edit data pribadi ----------
+    $('#form-profil').on('submit', function (e) {
+        e.preventDefault();
+        const $form = $(this);
+        const $btn = $form.find('[type=submit]');
+        bersihkanErrorForm($form);
+        setLoading($btn, true);
+        api('PUT', 'profil.php', { nama: $('#p-nama').val(), telepon: $('#p-telepon').val() })
+            .then(() => toast('Data diri disimpan.'))
+            .catch(err => tampilkanErrorForm($form, err))
+            .finally(() => setLoading($btn, false));
+    });
 
-            try {
-                const res = await fetch(`${BASE_URL}/api/cancel.php`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    credentials: 'same-origin',
-                    body: JSON.stringify({
-                        id: targetBooking.id,
-                        booking_id: targetBooking.id
-                    })
-                });
-                const data = await res.json();
-
-                if (!res.ok || data.success === false) {
-                    throw new Error(data.message || 'Gagal membatalkan reservasi.');
-                }
-
-                if (modal) modal.hide();
-                targetBooking = null;
-                await muatRiwayat();
-            } catch (err) {
-                if (isiModal) {
-                    isiModal.innerHTML = `<div class="alert alert-danger mb-0">${esc(err.message || 'Gagal membatalkan.')}</div>`;
-                }
-            } finally {
-                btnKonfirmasi.disabled = false;
-                btnKonfirmasi.textContent = teksAwal;
-            }
-        });
-    }
-
-    muatRiwayat();
-})();
+    // ---------- Ganti password ----------
+    $('#form-password').on('submit', function (e) {
+        e.preventDefault();
+        const $form = $(this);
+        const $btn = $form.find('[type=submit]');
+        bersihkanErrorForm($form);
+        setLoading($btn, true);
+        api('POST', 'profil.php?aksi=password', Object.fromEntries(new FormData(this)))
+            .then(() => { $form[0].reset(); toast('Password berhasil diganti.'); })
+            .catch(err => tampilkanErrorForm($form, err))
+            .finally(() => setLoading($btn, false));
+    });
+});
