@@ -16,6 +16,13 @@ const BASE_URL = document.body.dataset.baseUrl || '';
  */
 function api(method, endpoint, data) {
     const opsi = { url: BASE_URL + '/api/' + endpoint, method: method, dataType: 'json' };
+        // Hosting gratis hanya mengizinkan GET & POST, jadi PUT/DELETE dikirim sebagai POST
+    // dengan header X-HTTP-Method-Override (dibaca oleh api_mulai() di backend).
+    if (method === 'PUT' || method === 'PATCH' || method === 'DELETE') {
+        opsi.method = 'POST';
+        opsi.headers = { 'X-HTTP-Method-Override': method };
+        opsi.url += (opsi.url.includes('?') ? '&' : '?') + '_method=' + method;
+    }
     if (data instanceof FormData) {
         opsi.data = data;
         opsi.processData = false;

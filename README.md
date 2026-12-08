@@ -4,6 +4,8 @@ Proyek UAS Pemrograman Web. Pengunjung bisa melihat kamar, memesan, membayar (si
 
 **Stack:** PHP native + MySQL (XAMPP/phpMyAdmin) + Bootstrap + jQuery AJAX.
 
+**Web live:** https://ISI-URL-HOSTING.rf.gd · **Dokumentasi lengkap:** [docs/dokumentasi.md](docs/dokumentasi.md) · **Branch yang dinilai:** `main`
+
 ## Tim
 
 | Peran | Nama | NIM | Kode branch | Tanggung jawab |

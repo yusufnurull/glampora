@@ -20,7 +20,8 @@ function json_error(string $pesan, int $kode = 400, array $errors = []): void
     http_response_code($kode);
     header('Content-Type: application/json; charset=utf-8');
     $body = ['success' => false, 'message' => $pesan];
-    if ($errors) $body['errors'] = $errors;
+    if ($errors)
+        $body['errors'] = $errors;
     echo json_encode($body, JSON_UNESCAPED_UNICODE);
     exit;
 }
@@ -43,6 +44,14 @@ function api_mulai(array $method_diizinkan): string
     });
 
     $method = $_SERVER['REQUEST_METHOD'];
+    // Hosting gratis (mis. InfinityFree) hanya mengizinkan GET & POST.
+    // Frontend mengirim PUT/DELETE sebagai POST + header X-HTTP-Method-Override.
+    if ($method === 'POST') {
+        $ganti = strtoupper($_SERVER['HTTP_X_HTTP_METHOD_OVERRIDE'] ?? ($_GET['_method'] ?? ''));
+        if (in_array($ganti, ['PUT', 'PATCH', 'DELETE'], true)) {
+            $method = $ganti;
+        }
+    }
     if (!in_array($method, $method_diizinkan, true)) {
         json_error('Method tidak diizinkan.', 405);
     }
@@ -56,7 +65,8 @@ function api_mulai(array $method_diizinkan): string
 function input(): array
 {
     static $data = null;
-    if ($data !== null) return $data;
+    if ($data !== null)
+        return $data;
 
     $tipe = $_SERVER['CONTENT_TYPE'] ?? '';
     if (stripos($tipe, 'application/json') !== false) {
