@@ -135,3 +135,188 @@ layout */
 
 /* Teks panjang (email, alamat) di footer tidak keluar layar HP */
 .footer-situs li { overflow-wrap: anywhere; }
+
+/* Lebar konten mengikuti layar (bawaan Bootstrap terlalu sempit di layar lebar).
+   Halaman form yang memakai style="max-width: ..." tetap sempit karena inline style menang. */
+@media (min-width: 1200px) {
+    .container {
+        max-width: 92%;
+    }
+}
+
+@media (min-width: 1800px) {
+    .container {
+        max-width: 1680px;
+    }
+}
+
+/* Jarak sebelum footer (footer sendiri didorong ke bawah oleh mt-auto) */
+main#konten {
+    padding-bottom: 3rem;
+}
+
+/* ============================================================
+   RESPONSIVE HP (Android/iPhone)
+   ============================================================ */
+/* Kartu statistik dashboard: angka panjang (Rp8.160.000) tidak boleh keluar kartu */
+.kartu-statistik .card-body>div:last-child {
+    min-width: 0;
+}
+
+.kartu-statistik [id^="stat-"] {
+    overflow-wrap: anywhere;
+}
+
+/* jaga-jaga angka sangat panjang */
+
+/* Gambar & video tidak pernah lebih lebar dari layar */
+img,
+iframe,
+video {
+    max-width: 100%;
+}
+
+@media (max-width: 991.98px) {
+
+    /* Ringkasan harga reservasi tidak perlu menempel saat layout 1 kolom */
+    .ringkasan-harga {
+        position: static;
+    }
+}
+
+@media (max-width: 767.98px) {
+
+    /* Tabel dashboard berubah jadi kartu bertumpuk di HP.
+       Label kolom diisi otomatis oleh app.js (atribut data-label). */
+    .tabel-data thead {
+        display: none;
+    }
+
+    .tabel-data,
+    .tabel-data tbody,
+    .tabel-data tr,
+    .tabel-data td {
+        display: block;
+        width: 100%;
+    }
+
+    .tabel-data tr {
+        background: #fff;
+        border: 1px solid var(--bs-border-color);
+        border-radius: var(--bs-border-radius);
+        padding: .5rem .75rem;
+        margin-bottom: .75rem;
+    }
+
+    .tabel-data td {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        column-gap: 1rem;
+        justify-items: end;
+        align-items: center;
+        white-space: normal;
+        text-align: right;
+        border: 0;
+        padding: .35rem 0;
+        background: transparent !important;
+        box-shadow: none !important;
+    }
+
+    .tabel-data td+td {
+        border-top: 1px dashed var(--bs-border-color);
+    }
+
+    .tabel-data td::before {
+        content: attr(data-label);
+        font-weight: 600;
+        color: var(--bs-secondary-color);
+        text-align: left;
+        justify-self: start;
+        grid-column: 1;
+        grid-row: 1 / span 9;
+    }
+
+    .tabel-data td>* {
+        grid-column: 2;
+    }
+
+    /* kolom tanpa judul (tombol aksi) & baris "data kosong" */
+    .tabel-data td:not([data-label])::before,
+    .tabel-data td[data-label=""]::before {
+        display: none;
+    }
+
+    .tabel-data td[data-label=""] {
+        display: flex;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        gap: .25rem;
+    }
+
+    .tabel-data td[colspan] {
+        display: block;
+        text-align: center;
+    }
+
+    .tabel-data .wrap {
+        min-width: 0;
+    }
+
+    .tabel-data .text-end {
+        text-align: right !important;
+    }
+}
+
+@media (max-width: 575.98px) {
+
+    /* Hero beranda lebih ringkas, tombol penuh selebar layar */
+    .hero {
+        padding: 3.5rem 0 3rem;
+    }
+
+    .hero h1 {
+        font-size: 1.9rem;
+    }
+
+    .hero .lead {
+        font-size: 1.05rem;
+    }
+
+    .hero .btn {
+        display: block;
+        width: 100%;
+        margin: 0 0 .6rem 0 !important;
+    }
+
+    h1,
+    .h1 {
+        overflow-wrap: anywhere;
+    }
+
+    /* Kartu statistik: ikon di atas teks supaya angka punya ruang penuh */
+    .kartu-statistik .card-body {
+        flex-direction: column;
+        align-items: flex-start !important;
+        padding: .85rem;
+        gap: .5rem !important;
+    }
+
+    .kartu-statistik .ikon {
+        width: 2.4rem;
+        height: 2.4rem;
+        font-size: 1.1rem;
+    }
+
+    .kartu-statistik [id^="stat-"] {
+        font-size: 1.15rem !important;
+    }
+
+    /* Modal lebih lega di layar kecil */
+    .modal-dialog {
+        margin: .5rem;
+    }
+
+    .pagination {
+        flex-wrap: wrap;
+    }
+}

@@ -160,3 +160,25 @@ function renderPaginasi($wadah, halaman, jumlahHalaman, onPilih) {
     }
     $wadah.append($('<nav aria-label="Navigasi halaman"></nav>').append($ul));
 }
+
+/* ------------------------------------------------------------
+   TABEL RESPONSIVE: di HP, tabel .tabel-data tampil sebagai kartu.
+   Fungsi ini menyalin judul kolom (<th>) ke setiap <td> sebagai
+   atribut data-label, supaya CSS bisa menampilkan "Judul: isi".
+   Berjalan otomatis setiap kali isi tabel diganti lewat AJAX.
+   ------------------------------------------------------------ */
+function labeliTabel(tabel) {
+    const judul = Array.from(tabel.querySelectorAll('thead th')).map(th => th.textContent.trim());
+    tabel.querySelectorAll('tbody tr').forEach(function (tr) {
+        Array.from(tr.children).forEach(function (td, i) {
+            if (!td.hasAttribute('colspan')) td.setAttribute('data-label', judul[i] || '');
+        });
+    });
+}
+$(function () {
+    document.querySelectorAll('table.tabel-data').forEach(function (tabel) {
+        labeliTabel(tabel);
+        new MutationObserver(function () { labeliTabel(tabel); })
+            .observe(tabel.querySelector('tbody') || tabel, { childList: true, subtree: true });
+    });
+});

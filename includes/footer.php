@@ -11,7 +11,7 @@ $scripts_cdn = $scripts_cdn ?? [];
 ?>
 </main>
 
-<footer class="footer-situs mt-5">
+<footer class="footer-situs mt-auto">
     <div class="container py-5">
         <div class="row g-4">
             <div class="col-md-5">
@@ -20,7 +20,7 @@ $scripts_cdn = $scripts_cdn ?? [];
                 </div>
                 <p class="mb-0 opacity-75">Menginap nyaman di tengah alam: tenda safari, dome, dan kabin hutan.</p>
             </div>
-            <div class="col-6 col-md-3">
+            <div class="col-sm-6 col-md-3">
                 <h2 class="h6">Jelajahi</h2>
                 <ul class="list-unstyled mb-0">
                     <li><a href="<?= url('reservasi.php') ?>">Reservasi</a></li>
@@ -28,7 +28,7 @@ $scripts_cdn = $scripts_cdn ?? [];
                     <li><a href="<?= url('artikel.php') ?>">Artikel</a></li>
                 </ul>
             </div>
-            <div class="col-6 col-md-4">
+            <div class="col-sm-6 col-md-4">
                 <h2 class="h6">Kontak</h2>
                 <ul class="list-unstyled mb-0">
                     <li><i class="bi bi-geo-alt" aria-hidden="true"></i> Jl. Pinus Raya No. 8, Lembang</li>
