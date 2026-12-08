@@ -53,16 +53,16 @@ try {
     }
 
     $kamar = [
-        ['Tenda Safari', 'Safari Tent Deluxe', 'Tenda safari luas dengan kasur queen, teras pribadi, dan pemandangan lembah.', 2, 5, 850000, 'Kasur queen, Kamar mandi dalam, Teras pribadi, Sarapan'],
-        ['Tenda Safari', 'Family Safari Tent', 'Tenda keluarga dengan dua kasur dan area duduk, cocok untuk liburan bersama anak.', 4, 3, 1250000, '2 kasur, Kamar mandi dalam, Api unggun, Sarapan'],
-        ['Dome', 'Bubble Dome', 'Dome transparan untuk menikmati langit malam langsung dari kasur.', 2, 4, 1100000, 'Atap transparan, AC, Kamar mandi dalam, Sarapan'],
-        ['Cabin', 'Forest Cabin', 'Kabin kayu di tengah hutan pinus, nyaman untuk menginap beberapa malam.', 3, 2, 1400000, 'Dapur kecil, Water heater, Balkon, Sarapan'],
+        ['Tenda Safari', 'Safari Tent Deluxe', 'Tenda safari luas dengan kasur queen, teras pribadi, dan pemandangan lembah.', 2, 5, 850000, 'Kasur queen, Kamar mandi dalam, Teras pribadi, Sarapan', 'kamar-safari-tent-deluxe.png'],
+        ['Tenda Safari', 'Family Safari Tent', 'Tenda keluarga dengan dua kasur dan area duduk, cocok untuk liburan bersama anak.', 4, 3, 1250000, '2 kasur, Kamar mandi dalam, Api unggun, Sarapan', 'kamar-family-safari-tent.png'],
+        ['Dome', 'Bubble Dome', 'Dome transparan untuk menikmati langit malam langsung dari kasur.', 2, 4, 1100000, 'Atap transparan, AC, Kamar mandi dalam, Sarapan', 'kamar-bubble-dome.png'],
+        ['Cabin', 'Forest Cabin', 'Kabin kayu di tengah hutan pinus, nyaman untuk menginap beberapa malam.', 3, 2, 1400000, 'Dapur kecil, Water heater, Balkon, Sarapan', 'kamar-forest-cabin.png'],
     ];
     $id_kamar = [];
-    foreach ($kamar as [$kat, $nama, $desk, $kap, $stok, $tarif, $fas]) {
+    foreach ($kamar as [$kat, $nama, $desk, $kap, $stok, $tarif, $fas, $foto]) {
         db_jalankan($conn,
-            'INSERT INTO room_types (category_id, nama, deskripsi, kapasitas, total_stok, tarif_per_malam, fasilitas) VALUES (?, ?, ?, ?, ?, ?, ?)',
-            'issiiis', [$id_kategori[$kat], $nama, $desk, $kap, $stok, $tarif, $fas]);
+            'INSERT INTO room_types (category_id, nama, deskripsi, kapasitas, total_stok, tarif_per_malam, fasilitas, foto) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+            'issiiiss', [$id_kategori[$kat], $nama, $desk, $kap, $stok, $tarif, $fas, $foto]);
         $id_kamar[] = ['id' => mysqli_insert_id($conn), 'tarif' => $tarif];
     }
     echo "✔ Kategori & jenis kamar dibuat\n";
@@ -71,18 +71,21 @@ try {
     $artikel = [
         ['Glamping Minimalis: Liburan Alam Tanpa Repot',
          'Cara menikmati glamping dengan barang bawaan seminimal mungkin.',
-         "Glamping memberi kenyamanan hotel di tengah alam. Karena tenda sudah dilengkapi kasur, kamar mandi, dan perlengkapan dasar, kamu tidak perlu membawa banyak barang.\n\nCukup bawa pakaian berlapis untuk malam yang dingin, perlengkapan mandi pribadi, obat-obatan, dan satu tas kecil untuk jalan-jalan di sekitar area.\n\nPrinsipnya sederhana: bawa yang benar-benar dipakai, sisanya sudah tersedia. Dengan begitu kamu bisa fokus menikmati udara segar, api unggun, dan langit berbintang."],
+         "Glamping memberi kenyamanan hotel di tengah alam. Karena tenda sudah dilengkapi kasur, kamar mandi, dan perlengkapan dasar, kamu tidak perlu membawa banyak barang.\n\nCukup bawa pakaian berlapis untuk malam yang dingin, perlengkapan mandi pribadi, obat-obatan, dan satu tas kecil untuk jalan-jalan di sekitar area.\n\nPrinsipnya sederhana: bawa yang benar-benar dipakai, sisanya sudah tersedia. Dengan begitu kamu bisa fokus menikmati udara segar, api unggun, dan langit berbintang.",
+         'artikel-glamping-minimalis.png'],
         ['Checklist Barang Bawaan Saat Glamping',
          'Daftar barang wajib agar liburan glamping tetap nyaman.',
-         "Sebelum berangkat, cek daftar berikut:\n\n1. Jaket hangat dan kaus kaki tebal untuk malam hari\n2. Sandal dan sepatu yang nyaman untuk jalan di tanah\n3. Senter kecil atau headlamp\n4. Lotion anti nyamuk dan tabir surya\n5. Power bank dan kabel pengisi daya\n6. Botol minum isi ulang\n7. Obat pribadi dan kotak P3K kecil\n8. Kantong plastik untuk pakaian kotor\n\nDengan checklist ini, kamu tidak perlu khawatir ada barang penting yang tertinggal."],
+         "Sebelum berangkat, cek daftar berikut:\n\n1. Jaket hangat dan kaus kaki tebal untuk malam hari\n2. Sandal dan sepatu yang nyaman untuk jalan di tanah\n3. Senter kecil atau headlamp\n4. Lotion anti nyamuk dan tabir surya\n5. Power bank dan kabel pengisi daya\n6. Botol minum isi ulang\n7. Obat pribadi dan kotak P3K kecil\n8. Kantong plastik untuk pakaian kotor\n\nDengan checklist ini, kamu tidak perlu khawatir ada barang penting yang tertinggal.",
+         'artikel-checklist-barang.png'],
         ['Tips Memilih Tipe Kamar Glamping yang Tepat',
          'Safari tent, dome, atau cabin? Sesuaikan dengan rombongan dan gaya liburanmu.',
-         "Setiap tipe kamar glamping punya keunggulan sendiri.\n\nBubble dome cocok untuk pasangan yang ingin melihat bintang langsung dari kasur. Safari tent memberi suasana petualangan dengan ruang yang lega. Family safari tent pas untuk rombongan keluarga dengan anak-anak. Forest cabin lebih tertutup dan hangat, ideal untuk menginap beberapa malam.\n\nPerhatikan kapasitas tamu per unit, fasilitas kamar mandi, dan ketersediaan tanggal sebelum memesan."],
+         "Setiap tipe kamar glamping punya keunggulan sendiri.\n\nBubble dome cocok untuk pasangan yang ingin melihat bintang langsung dari kasur. Safari tent memberi suasana petualangan dengan ruang yang lega. Family safari tent pas untuk rombongan keluarga dengan anak-anak. Forest cabin lebih tertutup dan hangat, ideal untuk menginap beberapa malam.\n\nPerhatikan kapasitas tamu per unit, fasilitas kamar mandi, dan ketersediaan tanggal sebelum memesan.",
+         'artikel-tips-pilih-kamar.png'],
     ];
-    foreach ($artikel as [$judul, $ringkas, $isi]) {
+    foreach ($artikel as [$judul, $ringkas, $isi, $cover]) {
         db_jalankan($conn,
-            'INSERT INTO articles (judul, slug, ringkasan, isi, author_id) VALUES (?, ?, ?, ?, ?)',
-            'ssssi', [$judul, slugify($judul), $ringkas, $isi, $id_user['STAFF']]);
+            'INSERT INTO articles (judul, slug, ringkasan, isi, cover, author_id) VALUES (?, ?, ?, ?, ?, ?)',
+            'sssssi', [$judul, slugify($judul), $ringkas, $isi, $cover, $id_user['STAFF']]);
     }
     echo "✔ Artikel dibuat\n";
 

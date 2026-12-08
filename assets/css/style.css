@@ -45,11 +45,31 @@ background: #fff; padding: .5rem 1rem; }
 
 /* ---------- Halaman user ---------- */
 .hero {
-    background: linear-gradient(rgba(20, 35, 28, .55), rgba(20, 35, 28, 
-.65)), url("../img/hero.svg") center / cover;
+    position: relative;
+    overflow: hidden;
+    background: #14231c;
     color: #fff;
     padding: 6rem 0 5rem;
 }
+.hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(rgba(20, 35, 28, .55), rgba(20, 35, 28, .65));
+    z-index: 1;
+    pointer-events: none;
+}
+.hero-slides, .hero-slide {
+    position: absolute;
+    inset: 0;
+}
+.hero-slide {
+    background-position: center;
+    background-size: cover;
+    opacity: 0;
+    transition: opacity 1s ease-in-out;
+}
+.hero-slide.active { opacity: 1; }
 .hero .lead { max-width: 36rem; }
 
 .kartu-kamar img, .kartu-artikel img { aspect-ratio: 16 / 10; object-fit: 
@@ -66,8 +86,8 @@ background: var(--warna-utama); color: #fff; font-weight: 700;
 .ringkasan-harga { position: sticky; top: 5.5rem; }
 
 .kartu-checkin { border: 2px dashed var(--warna-utama); }
-.kartu-checkin .qr { width: 160px; height: 160px; }
-.kartu-checkin .qr img, .kartu-checkin .qr canvas { width: 100% !important; height: 100% !important; }
+.kartu-checkin .qr { width: 160px; height: 160px; flex-shrink: 0; }
+.kartu-checkin .qr img, .kartu-checkin .qr canvas { width: 100% !important; height: 100% !important; object-fit: contain; }
 
 .isi-artikel { white-space: pre-line; font-size: 1.05rem; line-height: 1.8; }
 

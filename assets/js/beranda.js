@@ -38,6 +38,16 @@ function kartuArtikel(a) {
 }
 
 $(function () {
+    const $slides = $('.hero-slide');
+    if ($slides.length > 1) {
+        let idx = 0;
+        setInterval(function () {
+            $slides.eq(idx).removeClass('active');
+            idx = (idx + 1) % $slides.length;
+            $slides.eq(idx).addClass('active');
+        }, 4000);
+    }
+
     if (!$('#daftar-kamar').length) return; // file ini juga dipakai artikel.php hanya untuk kartuArtikel()
 
     api('GET', 'kamar.php')

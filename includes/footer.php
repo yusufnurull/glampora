@@ -48,7 +48,7 @@ $scripts_cdn = $scripts_cdn ?? [];
 <?php endforeach; ?>
 <script src="<?= url('assets/js/app.js') ?>"></script>
 <?php foreach ($scripts as $src): ?>
-    <script src="<?= url($src) ?>"></script>
+    <script src="<?= url($src) ?>?v=<?= filemtime(__DIR__ . '/../' . $src) ?>"></script>
 <?php endforeach; ?>
 </body>
 

@@ -6,8 +6,15 @@ $judul = 'Beranda';
 $menu = 'beranda';
 require __DIR__ . '/includes/header.php';
 ?>
+<?php $hero_slides = ['hero-lembang.png', 'hero-lembang-2.png', 'hero-lembang-3.png', 'hero-lembang-4.png']; ?>
 <section class="hero">
-    <div class="container">
+    <div class="hero-slides" aria-hidden="true">
+        <?php foreach ($hero_slides as $i => $gbr): ?>
+            <div class="hero-slide<?= $i === 0 ? ' active' : '' ?>"
+                style="background-image: url('<?= e(url('assets/img/' . $gbr)) ?>')"></div>
+        <?php endforeach; ?>
+    </div>
+    <div class="container position-relative" style="z-index: 2">
         <p class="text-uppercase small fw-semibold mb-2" style="letter-spacing:.1em">Glamping di Lembang</p>
         <h1 class="display-5 fw-bold">Bangun pagi di atas kabut, tanpa repot berkemah</h1>
         <p class="lead my-4">Tenda safari, bubble dome, dan kabin hutan lengkap dengan kasur nyaman, kamar mandi, dan
