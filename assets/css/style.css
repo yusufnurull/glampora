@@ -320,3 +320,46 @@ video {
         flex-wrap: wrap;
     }
 }
+
+/* ============================================================
+   ANIMASI SAAT SCROLL
+   Elemen diberi class .anim oleh app.js, lalu muncul (.anim-tampil)
+   ketika masuk layar. Kelas html.siap-animasi hanya dipasang oleh JS,
+   jadi tanpa JavaScript semua konten tetap terlihat.
+   ============================================================ */
+html.siap-animasi .anim {
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity .6s ease, transform .6s cubic-bezier(.2, .7, .2, 1);
+    transition-delay: var(--anim-jeda, 0ms);
+}
+html.siap-animasi .anim.anim-tampil {
+    opacity: 1;
+    transform: none;
+}
+
+/* Hero beranda muncul bertahap saat halaman dibuka */
+@keyframes naik-muncul {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: none; }
+}
+html.siap-animasi .hero .container > * {
+    animation: naik-muncul .8s cubic-bezier(.2, .7, .2, 1) both;
+}
+html.siap-animasi .hero .container > :nth-child(2) { animation-delay: .12s; }
+html.siap-animasi .hero .container > :nth-child(3) { animation-delay: .24s; }
+html.siap-animasi .hero .container > :nth-child(4) { animation-delay: .36s; }
+
+/* Kartu kamar & artikel sedikit terangkat saat disorot */
+.kartu-kamar, .kartu-artikel { transition: transform .25s ease, box-shadow .25s ease; }
+.kartu-kamar:hover, .kartu-artikel:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 .75rem 1.5rem rgba(0, 0, 0, .10) !important;
+}
+
+/* Hormati pengaturan "kurangi gerakan" di HP/laptop pengguna */
+@media (prefers-reduced-motion: reduce) {
+    html.siap-animasi .anim { opacity: 1; transform: none; transition: none; }
+    html.siap-animasi .hero .container > * { animation: none; }
+    .kartu-kamar:hover, .kartu-artikel:hover { transform: none; }
+}

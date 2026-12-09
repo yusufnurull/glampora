@@ -189,3 +189,51 @@ $(function () {
             .observe(tabel.querySelector('tbody') || tabel, { childList: true, subtree: true });
     });
 });
+
+/* ------------------------------------------------------------
+   ANIMASI SAAT SCROLL (halaman pengunjung & user)
+   Judul, kartu, dan kolom di <main> + footer muncul perlahan dari
+   bawah saat masuk layar. Kartu yang dimuat lewat AJAX ikut
+   dianimasikan otomatis. Tidak aktif di dashboard dan bila
+   pengguna memilih "kurangi gerakan".
+   ------------------------------------------------------------ */
+(function () {
+    if (document.body.classList.contains('dashboard')) return;
+    if (!('IntersectionObserver' in window)) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const TARGET = 'main h1, main h2, main .lead, main .card, main .row > [class*="col"], main .alert, .footer-situs .row > [class*="col"]';
+
+    const pengamat = new IntersectionObserver(function (entri) {
+        entri.forEach(function (e) {
+            if (!e.isIntersecting) return;
+            e.target.classList.add('anim-tampil');
+            pengamat.unobserve(e.target);           // cukup sekali per elemen
+        });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+    function pasang(akar) {
+        akar.querySelectorAll(TARGET).forEach(function (el) {
+            if (el.classList.contains('anim') || el.closest('.hero, .modal, .toast-container')) return;
+            if (el.parentElement && el.parentElement.closest('.anim')) return;   // induknya sudah beranimasi
+            // Kolom yang berjajar muncul bergantian (maks. 4 langkah)
+            const urutan = Array.prototype.indexOf.call(el.parentElement.children, el);
+            el.style.setProperty('--anim-jeda', (el.matches('[class*="col"]') ? (urutan % 4) * 90 : 0) + 'ms');
+            el.classList.add('anim');
+            pengamat.observe(el);
+        });
+    }
+
+    document.documentElement.classList.add('siap-animasi');
+    pasang(document);
+
+    // Kartu kamar/artikel/riwayat yang ditambahkan lewat AJAX
+    new MutationObserver(function (perubahan) {
+        perubahan.forEach(function (p) {
+            p.addedNodes.forEach(function (n) {
+                if (n.nodeType !== 1) return;
+                if (n.matches(TARGET)) pasang(n.parentElement); else pasang(n);
+            });
+        });
+    }).observe(document.querySelector('main') || document.body, { childList: true, subtree: true });
+})();
