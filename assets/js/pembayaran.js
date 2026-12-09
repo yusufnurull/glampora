@@ -41,22 +41,50 @@ function tampilkanSukses(b) {
     });
 }
 
+const BATAS_MENIT = 30;   // sama dengan BATAS_BAYAR_MENIT di includes/booking.php
+
+/** Sisa detik sampai batas bayar. Waktu server = WIB, jadi ditandai +07:00 agar benar di zona waktu mana pun. */
+function sisaDetik(batas) {
+    return Math.max(0, Math.floor((new Date(batas.replace(' ', 'T') + '+07:00') - new Date()) / 1000));
+}
+
 function hitungMundur(batas) {
-    const sisa = Math.max(0, Math.floor((new Date(batas.replace(' ', 'T')) - new Date()) / 1000));
-    $('#hitung-mundur').text(
-        String(Math.floor(sisa / 60)).padStart(2, '0') + ':' + String(sisa % 60).padStart(2, '0')
-    );
+    const sisa = sisaDetik(batas);
+    const mm = String(Math.floor(sisa / 60)).padStart(2, '0');
+    const ss = String(sisa % 60).padStart(2, '0');
+    const persen = Math.min(100, sisa / (BATAS_MENIT * 60) * 100);
+
+    $('#hitung-mundur').text(mm + ':' + ss);
+    $('#bar-waktu').parent().attr('aria-valuenow', Math.round(persen));
+    $('#bar-waktu').css('width', persen + '%')
+        .toggleClass('bg-success', sisa > 300)
+        .toggleClass('bg-warning', sisa <= 300 && sisa > 60)
+        .toggleClass('bg-danger', sisa <= 60);
+    $('#kartu-waktu').toggleClass('mendesak', sisa > 0 && sisa <= 60);
+
     if (sisa === 0) {
         clearInterval(timer);
         $('#tombol-bayar').prop('disabled', true);
-        $('#info-batas').html('<span class="text-danger">Waktu pembayaran habis. Silakan buat reservasi baru.</span>');
+        $('#kartu-waktu').removeClass('mendesak');
+        $('#info-batas').html('<span class="text-danger fw-semibold">Waktu pembayaran habis. Silakan buat reservasi baru.</span>');
     }
 }
 
 function tampilkanTagihan(b) {
     $wadah.html(`
-        <h1 class="h3 mb-1">Selesaikan pembayaran</h1>
-        <p class="text-secondary" id="info-batas">Sisa waktu bayar: <strong id="hitung-mundur">--:--</strong></p>
+        <h1 class="h3 mb-3">Selesaikan pembayaran</h1>
+        <div class="card border-0 shadow-sm mb-3 kartu-waktu" id="kartu-waktu">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span id="info-batas" class="text-secondary"><i class="bi bi-hourglass-split" aria-hidden="true"></i> Sisa waktu bayar</span>
+                    <span class="hitung-mundur fs-3 fw-bold" id="hitung-mundur" role="timer" aria-live="off">--:--</span>
+                </div>
+                <div class="progress" role="progressbar" aria-label="Sisa waktu bayar" aria-valuemin="0" aria-valuemax="100">
+                    <div class="progress-bar bg-success" id="bar-waktu" style="width: 100%"></div>
+                </div>
+                <div class="small text-secondary mt-2">Batas bayar pukul ${esc(b.batas_bayar.slice(11, 16))} WIB. Lewat dari itu, booking otomatis batal.</div>
+            </div>
+        </div>
         <div class="card border-0 shadow-sm mb-3"><div class="card-body">${rincian(b)}</div></div>
         <div class="card border-0 shadow-sm"><div class="card-body">
             <h2 class="h6">Metode pembayaran</h2>

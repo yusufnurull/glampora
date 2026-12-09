@@ -66,11 +66,7 @@ require __DIR__ . '/includes/header.php';
 
         <div class="col-lg-8">
             <h2 class="h4 mb-3">Riwayat reservasi</h2>
-            <div id="daftar-riwayat">
-                <div class="text-center py-5">
-                    <span class="spinner-border" aria-hidden="true"></span>
-                    <span class="visually-hidden">Memuat</span>
-                </div>
+            <div id="daftar-riwayat"><?= skeleton('daftar', 3) ?>
             </div>
         </div>
     </div>

@@ -7,10 +7,7 @@ require __DIR__ . '/includes/header.php';
 ?>
 <section class="container py-5" style="max-width: 640px">
     <div id="wadah-pembayaran" data-kode="<?= e($_GET['kode'] ?? '') ?>">
-        <div class="text-center py-5">
-            <span class="spinner-border" aria-hidden="true"></span>
-            <span class="visually-hidden">Memuat</span>
-        </div>
+        <?= skeleton('daftar', 2) ?>
     </div>
 </section>
 <?php

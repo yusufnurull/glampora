@@ -85,22 +85,21 @@ function gagal_transaksi(mysqli $conn, string $pesan, int $kode = 400, array $er
 }
 
 /**
- * Hitung sisa unit kamar untuk rentang tanggal tertentu.
+ * Sisa unit untuk SETIAP malam dalam rentang [$dari, $sampai).
+ * Kembalian: ['2026-12-10' => 3, '2026-12-11' => 0, ...]
+ * Dipakai oleh hitung_sisa_unit() (cek stok saat booking) dan kalender ketersediaan,
+ * sehingga keduanya pasti memberi angka yang sama.
  *
- * Contoh: stok 2, booking A (10–11) 1 unit, booking B (12–13) 1 unit.
- * Diminta 10–13: malam 10 terpakai 1, malam 11 terpakai 0, malam 12 terpakai 1
- * -> puncak 1 -> sisa 1 (bukan 0, karena A dan B tidak pernah di malam yang sama).
- *
- * $kecuali_booking_id dipakai bila suatu saat ingin fitur ubah tanggal booking.
+ * Booking yang dihitung memakai stok: CONFIRMED, CHECKED_IN, dan PENDING_PAYMENT
+ * yang belum lewat batas bayar. Malam check-out tidak dihitung (tamu sudah pergi).
  */
-function hitung_sisa_unit(mysqli $conn, int $room_type_id, string $check_in, string $check_out, int $kecuali_booking_id = 0): int
+function sisa_per_malam(mysqli $conn, int $room_type_id, string $dari, string $sampai, int $kecuali_booking_id = 0): array
 {
   $kamar = db_satu($conn, 'SELECT total_stok FROM room_types WHERE id = ? AND is_active = 1', 'i', [$room_type_id]);
-  if (!$kamar)
-    return 0;
+  $stok = $kamar ? (int) $kamar['total_stok'] : 0;
 
-  // Booking yang tanggalnya beririsan: booking.check_in < diminta.check_out DAN booking.check_out > diminta.check_in
-  $bookings = db_semua(
+  // Booking yang tanggalnya beririsan: booking.check_in < sampai DAN booking.check_out > dari
+  $bookings = $kamar ? db_semua(
     $conn,
     "SELECT check_in, check_out, jumlah_unit FROM bookings
          WHERE room_type_id = ? AND id <> ?
@@ -108,12 +107,12 @@ function hitung_sisa_unit(mysqli $conn, int $room_type_id, string $check_in, str
            AND (status IN ('CONFIRMED', 'CHECKED_IN')
                 OR (status = 'PENDING_PAYMENT' AND created_at >= NOW() - INTERVAL ? MINUTE))",
     'iissi',
-    [$room_type_id, $kecuali_booking_id, $check_out, $check_in, BATAS_BAYAR_MENIT]
-  );
+    [$room_type_id, $kecuali_booking_id, $sampai, $dari, BATAS_BAYAR_MENIT]
+  ) : [];
 
-  $puncak = 0;
-  $malam = new DateTime($check_in);
-  $akhir = new DateTime($check_out);
+  $hasil = [];
+  $malam = new DateTime($dari);
+  $akhir = new DateTime($sampai);
   while ($malam < $akhir) {
     $tgl = $malam->format('Y-m-d');
     $terpakai = 0;
@@ -122,11 +121,23 @@ function hitung_sisa_unit(mysqli $conn, int $room_type_id, string $check_in, str
         $terpakai += (int) $b['jumlah_unit'];
       }
     }
-    $puncak = max($puncak, $terpakai);
+    $hasil[$tgl] = max(0, $stok - $terpakai);
     $malam->modify('+1 day');
   }
+  return $hasil;
+}
 
-  return max(0, (int) $kamar['total_stok'] - $puncak);
+/**
+ * Sisa unit yang bisa dipesan untuk SELURUH rentang tanggal = sisa di malam tersibuk.
+ *
+ * Contoh: stok 2, booking A (10–11) 1 unit, booking B (12–13) 1 unit.
+ * Diminta 10–13: malam 10 terpakai 1, malam 11 terpakai 0, malam 12 terpakai 1
+ * -> sisa per malam 1, 2, 1 -> sisa 1 (bukan 0, karena A dan B tidak pernah di malam yang sama).
+ */
+function hitung_sisa_unit(mysqli $conn, int $room_type_id, string $check_in, string $check_out, int $kecuali_booking_id = 0): int
+{
+  $per_malam = sisa_per_malam($conn, $room_type_id, $check_in, $check_out, $kecuali_booking_id);
+  return $per_malam ? min($per_malam) : 0;
 }
 
 /** Hitung rincian harga. Selalu dihitung di server, jangan percaya angka dari frontend. */

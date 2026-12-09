@@ -31,11 +31,7 @@ require __DIR__ . '/includes/header.php';
             <p class="text-secondary mb-0">Harga per unit per malam, sudah termasuk sarapan.</p>
         </div>
     </div>
-    <div class="row g-4" id="daftar-kamar">
-        <div class="col-12 text-center text-secondary py-5">
-            <span class="spinner-border" aria-hidden="true"></span>
-            <span class="visually-hidden">Memuat kamar</span>
-        </div>
+    <div class="row g-4" id="daftar-kamar"><?= skeleton('kamar', 4) ?>
     </div>
 </section>
 
@@ -69,7 +65,8 @@ require __DIR__ . '/includes/header.php';
         <h2 class="h3 mb-0">Artikel &amp; tips</h2>
         <a href="<?= url('artikel.php') ?>">Semua artikel <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
     </div>
-    <div class="row g-4" id="daftar-artikel"></div>
+    <div class="row g-4" id="daftar-artikel"><?= skeleton('artikel', 3) ?>
+    </div>
 </section>
 
 <section class="container pb-5" id="kontak">

@@ -363,3 +363,631 @@ html.siap-animasi .hero .container > :nth-child(4) { animation-delay: .36s; }
     html.siap-animasi .hero .container > * { animation: none; }
     .kartu-kamar:hover, .kartu-artikel:hover { transform: none; }
 }
+
+/* ============================================================
+   SKELETON LOADING (kerangka abu-abu selama data dimuat)
+   Memakai kelas .placeholder bawaan Bootstrap 5.3.
+   ============================================================ */
+.skeleton-gambar {
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    border-radius: var(--bs-border-radius) var(--bs-border-radius) 0 0;
+}
+
+.skeleton-gambar .placeholder {
+    display: block;
+    opacity: .25;
+}
+
+.placeholder {
+    border-radius: .3rem;
+}
+
+.baris-skeleton td {
+    padding-top: .9rem !important;
+    padding-bottom: .9rem !important;
+}
+
+/* ============================================================
+   HITUNG MUNDUR PEMBAYARAN
+   ============================================================ */
+.hitung-mundur {
+    font-variant-numeric: tabular-nums;
+    letter-spacing: .04em;
+}
+
+.kartu-waktu .progress {
+    height: .5rem;
+}
+
+.kartu-waktu.mendesak .hitung-mundur {
+    color: var(--bs-danger);
+}
+
+.kartu-waktu.mendesak {
+    animation: denyut 1s ease-in-out infinite alternate;
+}
+
+@keyframes denyut {
+    from {
+        box-shadow: 0 0 0 0 rgba(var(--bs-danger-rgb), .0);
+    }
+
+    to {
+        box-shadow: 0 0 0 .35rem rgba(var(--bs-danger-rgb), .18);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .kartu-waktu.mendesak {
+        animation: none;
+    }
+}
+
+/* ============================================================
+   MODE GELAP  (html[data-bs-theme="dark"], dipasang oleh header)
+   Bootstrap 5.3 sudah menggelapkan teks, form, tabel, dropdown, modal;
+   di bawah ini menyesuaikan warna khusus Glampora.
+   ============================================================ */
+[data-bs-theme="dark"] {
+    --warna-latar: #111814;
+    --warna-utama-terang: #6fbf95;
+    --bs-body-bg: var(--warna-latar);
+    --bs-body-color: #dfe6e1;
+    --bs-secondary-color: rgba(223, 230, 225, .68);
+    --bs-border-color: #2b3830;
+    --bs-link-color: var(--warna-utama-terang);
+    --bs-link-color-rgb: 111, 191, 149;
+    --bs-link-hover-color: #9ad6b5;
+    --bs-tertiary-bg: #1a231e;
+}
+
+[data-bs-theme="dark"] .card {
+    --bs-card-bg: #18211c;
+}
+
+[data-bs-theme="dark"] .bg-white {
+    background-color: #18211c !important;
+}
+
+[data-bs-theme="dark"] .navbar.bg-white {
+    background-color: #141c17 !important;
+}
+
+[data-bs-theme="dark"] .text-primary {
+    color: var(--warna-utama-terang) !important;
+}
+
+[data-bs-theme="dark"] .btn-outline-primary {
+    --bs-btn-color: var(--warna-utama-terang);
+    --bs-btn-border-color: var(--warna-utama-terang);
+}
+
+[data-bs-theme="dark"] .dashboard {
+    background: #0f1512;
+}
+
+[data-bs-theme="dark"] .footer-situs {
+    background: #0b100d;
+}
+
+[data-bs-theme="dark"] .skip-link {
+    background: #18211c;
+}
+
+[data-bs-theme="dark"] .alert-light {
+    --bs-alert-bg: #18211c;
+    --bs-alert-color: var(--bs-body-color);
+    --bs-alert-border-color: var(--bs-border-color);
+}
+
+[data-bs-theme="dark"] .badge.text-bg-light {
+    background-color: #2b3830 !important;
+    color: #dfe6e1 !important;
+}
+
+[data-bs-theme="dark"] .kartu-kamar:hover,
+[data-bs-theme="dark"] .kartu-artikel:hover {
+    box-shadow: 0 .75rem 1.5rem rgba(0, 0, 0, .45) !important;
+}
+
+[data-bs-theme="dark"] .kartu-checkin {
+    border-color: var(--warna-utama-terang);
+}
+
+[data-bs-theme="dark"] .kartu-checkin .qr {
+    background: #fff;
+    padding: 6px;
+    border-radius: .4rem;
+}
+
+/* QR tetap terbaca */
+@media (max-width: 767.98px) {
+    [data-bs-theme="dark"] .tabel-data tr {
+        background: #18211c;
+    }
+}
+
+/* Ikon tombol tema: bulan saat terang, matahari saat gelap */
+[data-bs-theme="dark"] .tombol-tema .bi-moon-stars::before {
+    content: "\f5a2";
+}
+
+/* bi-sun */
+/* Cetak kartu check-in selalu terang */
+@media print {
+    [data-bs-theme="dark"] body {
+        --bs-body-color: #000;
+        --bs-body-bg: #fff;
+        color: #000;
+    }
+}
+
+/* ============================================================
+   KALENDER KETERSEDIAAN (halaman Reservasi)
+   Hijau = tersedia, kuning = tinggal sedikit, abu-abu dicoret = penuh.
+   Warna memakai variabel Bootstrap sehingga ikut mode gelap.
+   ============================================================ */
+.kal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: .35rem;
+}
+
+.kal-nama-hari {
+    font-size: .75rem;
+    color: var(--bs-secondary-color);
+    text-align: center;
+    padding-bottom: .15rem;
+}
+
+.kal-hari {
+    border: 1px solid transparent;
+    border-radius: .5rem;
+    padding: .35rem .1rem;
+    line-height: 1.15;
+    text-align: center;
+    font-size: .95rem;
+    font-weight: 600;
+    background: transparent;
+    color: inherit;
+}
+
+.kal-hari small {
+    display: block;
+    font-size: .68rem;
+    font-weight: 400;
+}
+
+.kal-hari.tersedia {
+    background: var(--bs-success-bg-subtle);
+    color: var(--bs-success-text-emphasis);
+}
+
+.kal-hari.sedikit {
+    background: var(--bs-warning-bg-subtle);
+    color: var(--bs-warning-text-emphasis);
+}
+
+.kal-hari.penuh {
+    background: var(--bs-secondary-bg);
+    color: var(--bs-secondary-color);
+    text-decoration: line-through;
+    cursor: not-allowed;
+}
+
+.kal-hari.lewat {
+    color: var(--bs-tertiary-color);
+    opacity: .55;
+    cursor: default;
+}
+
+.kal-hari:not(:disabled):hover {
+    border-color: currentColor;
+}
+
+.kal-hari.rentang {
+    box-shadow: inset 0 0 0 2px rgba(var(--bs-primary-rgb), .35);
+}
+
+.kal-hari.terpilih {
+    background: var(--warna-utama);
+    color: #fff;
+    text-decoration: none;
+}
+
+.kal-hari.terpilih small {
+    color: rgba(255, 255, 255, .85);
+}
+
+.kal-contoh {
+    display: inline-block;
+    width: .9rem;
+    height: .9rem;
+    border-radius: .25rem;
+    vertical-align: -.1rem;
+}
+
+.kal-contoh.tersedia {
+    background: var(--bs-success-bg-subtle);
+    border: 1px solid var(--bs-success-border-subtle);
+}
+
+.kal-contoh.sedikit {
+    background: var(--bs-warning-bg-subtle);
+    border: 1px solid var(--bs-warning-border-subtle);
+}
+
+.kal-contoh.penuh {
+    background: var(--bs-secondary-bg);
+    border: 1px solid var(--bs-border-color);
+}
+
+.kal-contoh.terpilih {
+    background: var(--warna-utama);
+}
+
+@media (max-width: 575.98px) {
+    .kal-grid {
+        gap: .2rem;
+    }
+
+    .kal-hari {
+        font-size: .85rem;
+        padding: .3rem 0;
+    }
+
+    .kal-hari small {
+        font-size: .6rem;
+    }
+}
+
+/* ============================================================
+   MASKOT "PORA" (pojok kiri bawah, halaman pengunjung & user)
+   Dibuat oleh app.js. Tidak tampil di dashboard dan saat dicetak.
+   ============================================================ */
+.pora {
+    position: fixed;
+    left: 1rem;
+    bottom: 1rem;
+    z-index: 1040;
+    display: flex;
+    align-items: flex-end;
+    gap: .5rem;
+    pointer-events: none;
+}
+
+.pora>* {
+    pointer-events: auto;
+}
+
+.pora-tombol {
+    width: 76px;
+    height: 84px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    flex-shrink: 0;
+    animation: pora-melayang 3s ease-in-out infinite;
+}
+
+.pora-tombol img,
+.pora-tombol svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    overflow: visible;
+    filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .15));
+    transition: transform .2s ease;
+}
+
+.pora-tombol:hover svg,
+.pora-tombol:hover img {
+    transform: rotate(-6deg) scale(1.06);
+}
+
+.pora-tombol:focus-visible {
+    outline: 3px solid rgba(var(--bs-primary-rgb), .5);
+    outline-offset: 2px;
+    border-radius: 1rem;
+}
+
+/* Bagian tubuh yang bergerak (SVG inline) */
+.pora-bola-mata {
+    transition: transform .12s ease-out;
+}
+
+.pora-mata {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform .08s;
+}
+
+.pora-mata.kedip {
+    transform: scaleY(.1);
+}
+
+.pora-tangan-kanan {
+    transform-box: fill-box;
+    transform-origin: 0% 100%;
+}
+
+.pora-mulut {
+    transition: d .2s;
+}
+
+.pora-tombol.lambai .pora-tangan-kanan {
+    animation: pora-lambai .4s ease-in-out 3;
+}
+
+.pora-tombol.lompat {
+    animation: pora-lompat .6s ease;
+}
+
+.pora-tombol.senang .pora-mulut {
+    d: path("M88 119 Q 100 136 112 119");
+}
+
+.pora-tombol.bingung .pora-mulut {
+    d: path("M92 125 Q 100 120 108 125");
+}
+
+.pora-tombol.bingung svg {
+    transform: rotate(8deg);
+}
+
+@keyframes pora-melayang {
+
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-6px);
+    }
+}
+
+@keyframes pora-lambai {
+
+    0%,
+    100% {
+        transform: rotate(0);
+    }
+
+    50% {
+        transform: rotate(-25deg);
+    }
+}
+
+@keyframes pora-lompat {
+
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+
+    35% {
+        transform: translateY(-18px) scale(1.04, .96);
+    }
+
+    60% {
+        transform: translateY(0) scale(1.05, .95);
+    }
+}
+
+/* Panel obrolan */
+.pora-gelembung {
+    position: relative;
+    width: 290px;
+    margin-bottom: 3rem;
+    padding: .75rem;
+    background: var(--bs-body-bg);
+    color: var(--bs-body-color);
+    border: 1px solid var(--bs-border-color);
+    border-radius: 1rem 1rem 1rem .25rem;
+    box-shadow: 0 .5rem 1.5rem rgba(0, 0, 0, .14);
+    font-size: .875rem;
+    line-height: 1.45;
+    transform-origin: bottom left;
+    opacity: 0;
+    visibility: hidden;
+    transform: scale(.85);
+    transition: opacity .2s ease, transform .2s ease, visibility .2s;
+}
+
+.pora-gelembung.tampil {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+}
+
+.pora-tutup {
+    position: absolute;
+    top: .35rem;
+    right: .4rem;
+    width: 1.6rem;
+    height: 1.6rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--bs-secondary-color);
+    line-height: 1;
+}
+
+.pora-tutup:hover {
+    background: var(--bs-tertiary-bg);
+}
+
+.pora-obrolan {
+    max-height: 220px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: .4rem;
+    padding-right: 1.5rem;
+}
+
+.pora-pesan {
+    align-self: flex-start;
+    max-width: 92%;
+    padding: .45rem .65rem;
+    border-radius: .8rem .8rem .8rem .2rem;
+    background: var(--bs-tertiary-bg);
+}
+
+.pora-pesan b {
+    color: var(--warna-utama);
+}
+
+[data-bs-theme="dark"] .pora-pesan b {
+    color: var(--warna-utama-terang);
+}
+
+.pora-pesan.dari-user {
+    align-self: flex-end;
+    background: var(--warna-utama);
+    color: #fff;
+    border-radius: .8rem .8rem .2rem .8rem;
+}
+
+.pora-mengetik span {
+    display: inline-block;
+    width: .4rem;
+    height: .4rem;
+    margin: 0 .1rem;
+    border-radius: 50%;
+    background: var(--bs-secondary-color);
+    animation: pora-titik 1s infinite;
+}
+
+.pora-mengetik span:nth-child(2) {
+    animation-delay: .15s;
+}
+
+.pora-mengetik span:nth-child(3) {
+    animation-delay: .3s;
+}
+
+@keyframes pora-titik {
+
+    0%,
+    60%,
+    100% {
+        opacity: .3;
+        transform: none;
+    }
+
+    30% {
+        opacity: 1;
+        transform: translateY(-3px);
+    }
+}
+
+.pora-topik {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .3rem;
+    margin: .6rem 0;
+}
+
+.pora-topik button {
+    border: 1px solid var(--bs-border-color);
+    background: transparent;
+    color: inherit;
+    border-radius: 99px;
+    padding: .15rem .6rem;
+    font-size: .75rem;
+}
+
+.pora-topik button:hover {
+    border-color: var(--warna-utama);
+    color: var(--warna-utama);
+}
+
+.pora-tanya {
+    display: flex;
+    gap: .3rem;
+}
+
+.pora-tanya input {
+    flex: 1;
+    min-width: 0;
+    border: 1px solid var(--bs-border-color);
+    border-radius: 99px;
+    padding: .3rem .75rem;
+    background: var(--bs-body-bg);
+    color: inherit;
+    font-size: .8rem;
+}
+
+.pora-tanya input:focus {
+    outline: 2px solid rgba(var(--bs-primary-rgb), .35);
+}
+
+.pora-tanya button {
+    border: 0;
+    border-radius: 50%;
+    width: 2rem;
+    height: 2rem;
+    background: var(--warna-utama);
+    color: #fff;
+}
+
+@media (max-width: 575.98px) {
+    .pora {
+        left: .5rem;
+        bottom: .5rem;
+    }
+
+    .pora-tombol {
+        width: 56px;
+        height: 62px;
+    }
+
+    .pora-gelembung {
+        width: calc(100vw - 80px);
+        max-width: 300px;
+        margin-bottom: 2.4rem;
+        font-size: .8rem;
+    }
+
+    .pora-obrolan {
+        max-height: 170px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .pora-tombol,
+    .pora-tombol.lompat,
+    .pora-tombol.lambai .pora-tangan-kanan,
+    .pora-mengetik span {
+        animation: none;
+    }
+
+    .pora-gelembung {
+        transition: none;
+    }
+}
+
+@media print {
+    .pora {
+        display: none !important;
+    }
+}
+
+/* Maskot besar di halaman 403 */
+.pora-besar {
+    width: 150px;
+    height: auto;
+    animation: pora-melayang 3s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pora-besar {
+        animation: none;
+    }
+}
