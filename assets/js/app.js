@@ -296,6 +296,7 @@ $(function () {
    ------------------------------------------------------------ */
 (function () {
     if (document.body.classList.contains('dashboard')) return;
+    if (document.querySelector('.pora')) return;   // Pora sudah ada, jangan dibuat dua kali
     try { if (sessionStorage.getItem('pora-sembunyi')) return; } catch (e) { /* abaikan */ }
 
     const url = p => BASE_URL + '/' + p;
